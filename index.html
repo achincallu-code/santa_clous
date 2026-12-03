@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172321">
+  <title>El Pueblo de los Sueños de Papá Noel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/styles.css">
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="El Pueblo de los Sueños de Papá Noel">
+        <span class="brand-icon">✧</span>
+        <span class="brand-copy"><b>EL PUEBLO DE LOS SUEÑOS</b><small>DE PAPÁ NOEL · 1897</small></span>
+      </a>
+      <div class="top-status"><span class="pulse"></span> VALLE ALPINO <i>✧</i> <span id="clock">24 DIC · 20:24</span></div>
+      <div class="top-controls">
+        <button class="round-btn" id="soundBtn" title="Reproducir Navi.mp3" aria-label="Reproducir música" aria-pressed="false">♫</button>
+        <button class="round-btn" id="weatherBtn" title="Cambiar clima" aria-label="Cambiar clima">❄</button>
+        <button class="round-btn" id="fullBtn" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="overline"><span>✧</span> CRÓNICAS DE UNA NOCHE DE INVIERNO <span>✧</span></div>
+        <h1>El pueblo de los <em>sueños</em></h1>
+        <p>La nieve cubre los tejados, las ventanas siguen encendidas y el pueblo aguarda tu llegada.</p>
+      </div>
+      <div class="hero-right">
+        <div class="weather-card"><div class="weather-symbol">❄</div><div><b id="temperature">−3° C</b><small id="weatherText">Nieve ligera</small></div></div>
+        <div class="date-card"><b>24</b><span><strong>DICIEMBRE</strong><small>NOCHEBUENA</small></span></div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="world-panel">
+        <div class="world-toolbar">
+          <div class="location-label"><span class="pin">⌖</span><span id="locationName">PLAZA DE LOS DESEOS</span><span class="location-live">EXPLORANDO</span></div>
+          <div class="world-tools">
+            <span class="control-hint">MOVER <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+            <button class="tiny-btn" id="zoomMinus" aria-label="Alejar">−</button>
+            <button class="tiny-btn" id="zoomPlus" aria-label="Acercar">+</button>
+          </div>
+        </div>
+        <div class="world-wrap" id="worldWrap">
+          <canvas id="world" aria-label="Mundo navideño interactivo"></canvas>
+          <div class="world-overlay"></div>
+          <div class="world-top-left"><span class="weather-dot"></span> NIEVE EN TIEMPO REAL <span class="overlay-separator">·</span> <span id="worldTime">20:24</span></div>
+          <div class="world-bottom-left"><span class="mini-star">✦</span> EXPLORA. DESCUBRE. SUEÑA.</div>
+          <div class="world-bottom-right"><span id="playerStatus">VIAJERO · EXPLORANDO</span><span class="status-divider">|</span><span>✧</span></div>
+          <div class="center-tip" id="centerTip"><span>✧</span> Usa W A S D para caminar por el pueblo</div>
+          <div class="interaction-hint" id="interactionHint" aria-live="polite" hidden><span>✦</span><span id="interactionText"></span></div>
+          <button class="map-button" id="mapBtn" title="Ver mapa">⌖</button>
+        </div>
+        <div class="world-footer">
+          <div class="legend"><span><i class="legend-dot gold"></i> Lugares mágicos</span><span><i class="legend-dot green"></i> Personajes</span><span><i class="legend-dot blue"></i> Tu personaje</span></div>
+          <div class="world-footer-right"><span id="coordText">ZONA 01 · PLAZA</span><span class="keyboard-hint">SHIFT + MOVIMIENTO = CORRER</span></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <section class="side-card explorer-card">
+          <div class="card-head"><div><span class="eyebrow">TU RECORRIDO</span><h2>Explora el pueblo</h2></div><div class="compass">✧</div></div>
+          <div class="discover-row"><span>Descubrimientos</span><b><span id="discoverCount">1</span><small> / 6</small></b></div>
+          <div class="progress"><span id="progress"></span></div>
+          <div class="place-list">
+            <button class="place active" data-place="square"><span class="place-art">⌂</span><span><b>Plaza de los deseos</b><small>El corazón antiguo del pueblo</small></span><i>›</i></button>
+            <button class="place" data-place="bakery"><span class="place-art">✣</span><span><b>Panadería de Noel</b><small>Canela, horno y chocolate caliente</small></span><i>›</i></button>
+            <button class="place" data-place="toyshop"><span class="place-art">⚒</span><span><b>Taller de juguetes</b><small>Artesanos trabajando hasta el alba</small></span><i>›</i></button>
+            <button class="place" data-place="forest"><span class="place-art">♧</span><span><b>Bosque de los renos</b><small>Un refugio entre los abetos</small></span><i>›</i></button>
+            <button class="place" data-place="post"><span class="place-art">✉</span><span><b>Correo del Polo Norte</b><small>Cartas que viajan hacia el norte</small></span><i>›</i></button>
+            <button class="place" data-place="lake"><span class="place-art">❄</span><span><b>Lago congelado</b><small>Hielo azul bajo el cielo estrellado</small></span><i>›</i></button>
+          </div>
+          <div class="mission"><div class="mission-icon">✧</div><div><b>La ruta de Nochebuena</b><p>Descubre los seis rincones del valle.</p></div><span class="mission-spark">✦</span></div>
+        </section>
+
+        <section class="side-card quick-card">
+          <div class="quick-title"><span class="eyebrow">MOMENTOS MÁGICOS</span><span class="tiny-spark">✧</span></div>
+          <div class="quick-actions">
+            <button id="cardBtn"><span>✉</span><b>Tarjeta</b><small>Dedica un mensaje</small></button>
+            <button id="giftBtn"><span>◇</span><b>Regalo</b><small>Abre una sorpresa</small></button>
+            <button id="santaBtn"><span>✧</span><b>Santa</b><small>¿Dónde está?</small></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer"><span>✦ EL PUEBLO DE LOS SUEÑOS · 1897</span><span>ENTRE MONTAÑAS, PINOS Y NIEVE</span><span>FELICES FIESTAS <b>♡</b></span></footer>
+  </div>
+
+  <div class="modal-layer" id="placeModal" aria-hidden="true">
+    <section class="modal place-modal" role="dialog" aria-modal="true">
+      <button class="close" data-close aria-label="Cerrar">×</button>
+      <div class="modal-icon" id="placeEmoji">⌂</div><span class="eyebrow" id="placeKicker">HAS DESCUBIERTO UN LUGAR</span>
+      <h2 id="placeTitle">Plaza de los deseos</h2><p id="placeDescription"></p>
+      <div class="modal-quote" id="placeQuote">✧ La magia está en todas partes ✧</div>
+      <button class="gold-button" data-close>Continuar explorando <span>→</span></button>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="greetingModal" aria-hidden="true">
+    <section class="modal greeting-modal" role="dialog" aria-modal="true">
+      <button class="close" data-close aria-label="Cerrar">×</button>
+      <div class="greeting-stars">✦　❄　✧　❄　✦</div><div class="greeting-tree">♧</div>
+      <span class="eyebrow">UN MENSAJE DESDE EL PUEBLO MÁGICO</span>
+      <h2>¡Feliz Navidad!</h2>
+      <p>Que la magia de esta noche ilumine tus sueños y llene tu hogar de amor y alegría.</p>
+      <label for="toName">PARA</label><input id="toName" maxlength="40" placeholder="Nombre de esa persona especial">
+      <label for="messageText">TU MENSAJE</label><textarea id="messageText" maxlength="200" rows="3" placeholder="Te deseo una Navidad llena de momentos hermosos..."></textarea>
+      <div class="preview" id="messagePreview">Con cariño, ¡Feliz Navidad! ✨</div>
+      <button class="gold-button" id="createCard">Crear mi tarjeta <span>✧</span></button>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="giftModal" aria-hidden="true">
+    <section class="modal gift-modal" role="dialog" aria-modal="true">
+      <button class="close" data-close aria-label="Cerrar">×</button><div class="gift-big" id="giftEmoji">◇</div>
+      <span class="eyebrow">UNA SORPRESA PARA TI</span><h2 id="giftTitle">¡Un regalo mágico!</h2><p id="giftText">La Navidad es más bonita cuando compartimos alegría.</p>
+      <button class="gold-button" data-close>¡Qué bonito! <span>♡</span></button>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="mapModal" aria-hidden="true">
+    <section class="modal map-modal" role="dialog" aria-modal="true">
+      <button class="close" data-close aria-label="Cerrar">×</button><span class="eyebrow">GUÍA DE EXPLORACIÓN</span><h2>Mapa del pueblo</h2>
+      <div class="map-graphic"><div class="map-road"></div><span class="map-pin pin-a">⌂<small>Plaza</small></span><span class="map-pin pin-b">✣<small>Panadería</small></span><span class="map-pin pin-c">⚒<small>Taller</small></span><span class="map-pin pin-d">♧<small>Bosque</small></span><span class="map-pin pin-e">✉<small>Correo</small></span><span class="map-pin pin-f">❄<small>Lago</small></span></div>
+      <p>Selecciona un lugar en la lista para viajar hasta él.</p><button class="gold-button" data-close>Entendido <span>→</span></button>
+    </section>
+  </div>
+  <div class="toast" id="toast">✦ ¡Nuevo descubrimiento!</div>
+  <script src="./static/js/world.js"></script>
+</body>
+</html>

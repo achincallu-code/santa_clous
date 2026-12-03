@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: el-pueblo-de-los-suenos-papa-noel
+    runtime: static
+    buildCommand: echo "No build required"
+    staticPublishPath: .
