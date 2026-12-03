@@ -3,12 +3,12 @@
   const canvas = document.getElementById("world"), ctx = canvas.getContext("2d",{alpha:false});
   const wrap = document.getElementById("worldWrap");
   let W=0,H=0,DPR=1,last=0,elapsed=0,raf=0;
-  const initialZoom=window.innerWidth>980?1.18:1;
+  const initialZoom=window.innerWidth>980?1.18:.7;
   const camera={x:0,y:0,zoom:initialZoom,zoomTarget:initialZoom};
   const keys=new Set();
   const player={x:0,y:35,dir:0,walk:0,speed:2.15};
   let snow=[],motes=[],footprints=[],footstepTimer=0,footstepSide=1,weather="snow",sound=false,travel=null;
-  let pointer={x:-100,y:-100},drag=null,toastTimer=null,activeZone="square",hoverTarget=null,cameraManual=false,discovered=new Set(["square"]);
+  let pointer={x:-100,y:-100},drag=null,toastTimer=null,activeZone="square",hoverTarget=null,discovered=new Set(["square"]);
   const places={
     square:{title:"Plaza de los deseos",emoji:"⌂",desc:"El corazón del pueblo está iluminado por un árbol gigantesco. Las familias se reúnen aquí para cantar villancicos, compartir chocolate y pedir deseos.",quote:"✧ Cada luz guarda un deseo de Navidad ✧",x:0,y:20,zone:"PLAZA DE LOS DESEOS"},
     bakery:{title:"Panadería de Noel",emoji:"✣",desc:"Noel hornea galletas de jengibre, pan dulce y tartas de manzana. El olor a canela se extiende por toda la calle.",quote:"✧ Una galleta caliente siempre alegra el corazón ✧",x:-245,y:-130,zone:"PANADERÍA DE NOEL"},
@@ -115,7 +115,8 @@
     ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);ctx.bezierCurveTo(points[1].x,points[1].y,points[2].x,points[2].y,points[3].x,points[3].y);ctx.lineTo(points[4].x,points[4].y);ctx.bezierCurveTo(points[5].x,points[5].y,points[6].x,points[6].y,points[7].x,points[7].y);ctx.closePath();ctx.fillStyle="#7890af";ctx.fill();ctx.strokeStyle="#edf5ffad";ctx.lineWidth=lineWidth;ctx.stroke();
   }
   function drawTree(x,y,s=1,decor=true){
-    const p=iso(x,y);ellipse(p.x+2*s,p.y+8*s,29*s,8*s,"#71877c65");
+    const p=iso(x,y);ellipse(p.x+3*s,p.y+8*s,29*s,8*s,"#526b806e");
+    ellipse(p.x+1*s,p.y+5*s,21*s,6*s,"#d6e2ed");
     ctx.save();ctx.translate(p.x,p.y-4*s);ctx.rotate(Math.sin(elapsed*.62+x*.021)*.012);ctx.translate(-p.x,-p.y+4*s);
     const trunk=ctx.createLinearGradient(p.x-5*s,p.y,p.x+5*s,p.y);trunk.addColorStop(0,"#493c32");trunk.addColorStop(.45,"#82634a");trunk.addColorStop(1,"#3d392f");round(p.x-4*s,p.y-13*s,8*s,25*s,2*s,trunk);
     for(let i=0;i<5;i++){
@@ -127,6 +128,13 @@
       for(let j=0;j<3;j++){const snowX=p.x+(-.52+j*.52)*half,snowY=base-(j===1?4:1)*s;ellipse(snowX,snowY,2.2*s,1.15*s,"#f0f0e7");}
       for(let j=0;j<4;j++){const bx=p.x+(j-1.5)*half*.34;line([{x:bx,y:base-3*s},{x:bx+(j%2?7:-7)*s,y:base-12*s}],"#446957",1.4*s);}
     }
+    const exposedTrunk=ctx.createLinearGradient(p.x-3*s,p.y,p.x+3*s,p.y);
+    exposedTrunk.addColorStop(0,"#49392f");exposedTrunk.addColorStop(.5,"#896849");exposedTrunk.addColorStop(1,"#41372f");
+    round(p.x-3*s,p.y-1*s,6*s,13*s,1.5*s,exposedTrunk);
+    line([{x:p.x-2*s,y:p.y+7*s},{x:p.x-6*s,y:p.y+10*s}],"#65503c",1.5*s);
+    line([{x:p.x+2*s,y:p.y+7*s},{x:p.x+6*s,y:p.y+10*s}],"#65503c",1.5*s);
+    ellipse(p.x,p.y+8*s,14*s,4.2*s,"#eef4f4");
+    line([{x:p.x-10*s,y:p.y+8*s},{x:p.x-5*s,y:p.y+6*s},{x:p.x,y:p.y+7*s},{x:p.x+6*s,y:p.y+6*s},{x:p.x+11*s,y:p.y+8*s}],"#ffffffd9",1.2*s);
     if(decor){
       for(let i=0;i<17;i++){const tier=i%5,yy=p.y-(i*3.1+9)*s,spread=Math.max(4,22-tier*4.5)*s,dx=Math.sin(i*1.63)*spread,color=i%5===0?"#9c5548":i%3===0?"#d1b372":"#e0c58c";ctx.shadowColor=color;ctx.shadowBlur=6*s;ellipse(p.x+dx,yy,1.35*s,1.65*s,color);ctx.shadowBlur=0;}
       line(Array.from({length:12},(_,i)=>({x:p.x+Math.sin(i*.94)*((22-i*1.6)*s),y:p.y-(i*3.5+10)*s})),"#cfb982",.8*s);
@@ -736,7 +744,22 @@
     const dx=((px-W/2)/camera.zoom-camera.x)/.66,dy=((py-H*.56)/camera.zoom-camera.y)/.31;
     return{x:(dx+dy)/2,y:(dy-dx)/2};
   }
-  function travelPlayerTo(x,y){cameraManual=false;travel={fromX:player.x,fromY:player.y,toX:Math.max(-620,Math.min(620,x)),toY:Math.max(-540,Math.min(580,y)),elapsed:0,duration:.72};}
+  function clampPlayerPosition(x,y){
+    const zoom=Math.max(.01,camera.zoom),marginX=Math.min(36,W*.12);
+    const minA=(-W/2+marginX)/(.66*zoom),maxA=(W/2-marginX)/(.66*zoom);
+    const minB=(H*.47-H*.56)/(.31*zoom),maxB=(H*.91-H*.56)/(.31*zoom);
+    let a=x-y,b=x+y;
+    for(let i=0;i<2;i++){
+      a=Math.max(minA,Math.min(maxA,a));b=Math.max(minB,Math.min(maxB,b));
+      x=Math.max(-620,Math.min(620,(a+b)/2));y=Math.max(-540,Math.min(580,(b-a)/2));
+      a=x-y;b=x+y;
+    }
+    return{x,y};
+  }
+  function travelPlayerTo(x,y){
+    const target=clampPlayerPosition(x,y);
+    travel={fromX:player.x,fromY:player.y,toX:target.x,toY:target.y,elapsed:0,duration:.72};
+  }
   function recordFootstep(dx,dy){
     const side=footstepSide*5;footprints.push({x:player.x-dx*5-dy*side,y:player.y-dy*5+dx*side,angle:Math.atan2((dy+dx)*.31,(dx-dy)*.66),life:0});
     footstepSide*=-1;footstepTimer=0;if(footprints.length>32)footprints.shift();
@@ -745,7 +768,11 @@
     const run=keys.has("shift"),speed=player.speed*(run?1.7:1);
     let dx=0,dy=0;if(keys.has("w")||keys.has("arrowup"))dy-=1;if(keys.has("s")||keys.has("arrowdown"))dy+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;
     if(dx||dy){
-      travel=null;let l=Math.hypot(dx,dy);dx/=l;dy/=l;player.x+=dx*speed*dt*60;player.y+=dy*speed*dt*60;player.walk+=dt*13;player.dir=Math.atan2(dy,dx);footstepTimer+=dt;if(footstepTimer>.3)recordFootstep(dx,dy);
+      travel=null;let l=Math.hypot(dx,dy);dx/=l;dy/=l;
+      const next=clampPlayerPosition(player.x+dx*speed*dt*60,player.y+dy*speed*dt*60);
+      dx=next.x-player.x;dy=next.y-player.y;player.x=next.x;player.y=next.y;
+      if(Math.hypot(dx,dy)>.001){player.walk+=dt*13;player.dir=Math.atan2(dy,dx);footstepTimer+=dt;if(footstepTimer>.3)recordFootstep(dx/Math.hypot(dx,dy),dy/Math.hypot(dx,dy));}
+      else{player.walk=0;footstepTimer=0;}
     }else if(travel){
       travel.elapsed=Math.min(travel.duration,travel.elapsed+dt);const t=travel.elapsed/travel.duration,eased=t*t*(3-2*t),oldX=player.x,oldY=player.y;
       player.x=travel.fromX+(travel.toX-travel.fromX)*eased;player.y=travel.fromY+(travel.toY-travel.fromY)*eased;
@@ -753,13 +780,11 @@
       if(stepLength>.1){footstepTimer+=dt;if(footstepTimer>.3)recordFootstep(stepX/stepLength,stepY/stepLength);}
       if(t>=1){travel=null;player.walk=0;}
     }else{footstepTimer=0;player.walk=0;}
-    player.x=Math.max(-620,Math.min(620,player.x));player.y=Math.max(-540,Math.min(580,player.y));
+    const bounded=clampPlayerPosition(player.x,player.y);player.x=bounded.x;player.y=bounded.y;
     const santaRoute=elapsed*.13;santa.x=205+Math.sin(santaRoute)*175;santa.y=-45+Math.cos(santaRoute)*110;
     snow.forEach(f=>{const gust=weather==="blizzard"?2.6+Math.sin(elapsed*.8+f.phase)*.8:.5;f.y+=f.v*(weather==="blizzard"?2.2:1)*dt*60;f.x+=(Math.sin(elapsed+f.y*.02+f.phase)*.4+f.wind*gust)*dt*60;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}if(f.x>W+5)f.x=-5;if(f.x< -5)f.x=W+5;});
     motes.forEach(mote=>{mote.y-=mote.v*dt;mote.x+=Math.sin(elapsed*.7+mote.phase)*2*dt;if(mote.y<H*.26){mote.y=H*.93;mote.x=Math.random()*W;}if(mote.x>W)mote.x=0;if(mote.x<0)mote.x=W;});
     footprints.forEach(mark=>mark.life+=dt);footprints=footprints.filter(mark=>mark.life<24);
-    const targetX=-(player.x-player.y)*.66,targetY=-(player.x+player.y)*.31;
-    if(!cameraManual){const cameraEase=1-Math.exp(-dt*4.5);camera.x+=(targetX-camera.x)*cameraEase;camera.y+=(targetY-camera.y)*cameraEase;}
     camera.zoom+=(camera.zoomTarget-camera.zoom)*(1-Math.exp(-dt*6));
     for(const [id,p] of Object.entries(places)){const distance=Math.hypot(player.x-p.x,player.y-p.y);if(distance<48&&!discovered.has(id))discover(id);if(!travel&&distance<72&&activeZone!==id)setZone(id);}
     document.getElementById("playerStatus").textContent=run?"VIAJERO · CORRIENDO":travel?"VIAJERO · CAMINANDO":"VIAJERO · EXPLORANDO";
@@ -861,7 +886,13 @@
     if(!drag){displayTarget(pickTarget(pointer.x,pointer.y));return;}
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
-    if(drag.moved){camera.x+=dx;camera.y+=dy;cameraManual=true;travel=null;canvas.style.cursor="grabbing";document.getElementById("interactionHint").hidden=true;}
+    if(drag.moved){
+      const worldDX=(dx/(.66*camera.zoom)+dy/(.31*camera.zoom))*.5;
+      const worldDY=(dy/(.31*camera.zoom)-dx/(.66*camera.zoom))*.5;
+      const next=clampPlayerPosition(player.x+worldDX,player.y+worldDY),moveX=next.x-player.x,moveY=next.y-player.y;
+      player.x=next.x;player.y=next.y;travel=null;canvas.style.cursor="grabbing";document.getElementById("interactionHint").hidden=true;
+      if(Math.hypot(moveX,moveY)>.01){player.dir=Math.atan2(moveY,moveX);player.walk+=.3;footstepTimer+=.1;if(footstepTimer>.3)recordFootstep(moveX/Math.hypot(moveX,moveY),moveY/Math.hypot(moveX,moveY));}
+    }
     drag.x=e.clientX;drag.y=e.clientY;
   });
   canvas.addEventListener("pointerup",e=>{
@@ -877,7 +908,7 @@
   });
   canvas.addEventListener("pointercancel",()=>{drag=null;displayTarget(null);});
   canvas.addEventListener("pointerleave",()=>{if(!drag)displayTarget(null);});
-  function setZoomTarget(value){camera.zoomTarget=Math.max(.72,Math.min(1.55,value));}
+  function setZoomTarget(value){camera.zoomTarget=Math.max(.42,Math.min(1.55,value));}
   document.getElementById("zoomPlus").onclick=()=>setZoomTarget(camera.zoomTarget+.1);document.getElementById("zoomMinus").onclick=()=>setZoomTarget(camera.zoomTarget-.1);
   document.getElementById("mapBtn").onclick=()=>openModal("mapModal");
   document.getElementById("cardBtn").onclick=()=>openModal("greetingModal");

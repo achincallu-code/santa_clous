@@ -1327,6 +1327,15 @@ canvas { filter: saturate(1.13) contrast(1.04); }
     height: 35px;
     margin-bottom: 8px;
   }
+  .world-footer {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    order: 3;
+    width: calc(100% - 16px);
+    margin: 0 auto 8px;
+  }
 }
 
 .right-column { grid-template-columns: minmax(0, 1fr); }

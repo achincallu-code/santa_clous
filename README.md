@@ -15,7 +15,8 @@ Experiencia navideña explorable construida como sitio estático con HTML, CSS y
 - Árboles con ramas nevadas que se balancean, banderines movidos por el viento, reflejos dinámicos en el hielo y huellas temporales al caminar.
 - Personajes dibujados por capas en Canvas: Santa recorre el pueblo, saluda y entrega regalos; los habitantes pasean y conversan, y los renos se desplazan con marcha animada.
 - Personaje controlable con W A S D o flechas; Shift permite correr.
-- Cámara con seguimiento suave, desplazamiento por clic o toque y movimiento manual por arrastre.
+- Escenario con cámara fija para que el pueblo no se desplace mientras exploras; el personaje queda dentro del área visible.
+- Movimiento con W A S D, flechas, clic o toque en el camino, y arrastrando el personaje; en móvil el arrastre no desplaza el paisaje.
 - Zoom progresivo, encuadre inicial ampliado en escritorio y navegación entre las zonas del valle.
 - Presentación cinematográfica centrada en el mundo interactivo, con ayudas discretas y controles integrados como HUD.
 - Edificios y personajes interactivos con fichas temáticas acordes a cada lugar o encuentro.
@@ -35,7 +36,7 @@ Experiencia navideña explorable construida como sitio estático con HTML, CSS y
 - Shift + movimiento: correr.
 - Clic o toque en el suelo: mover al personaje.
 - Clic o toque en edificios, lugares o personajes: abrir una ficha temática.
-- Arrastrar: desplazar la cámara.
+- Arrastrar o deslizar sobre el escenario: mover al personaje; el paisaje permanece fijo.
 - Botones + / −: acercar o alejar progresivamente.
 - Botón ❄: alternar nieve ligera y nevada intensa.
 - Botón ♫: activar o pausar la música.
